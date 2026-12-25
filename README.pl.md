@@ -122,6 +122,25 @@ atomic-clock6-weather/
 
 ---
 
+## 📥 Pobranie i instalacja APK (Android 8.0+)
+
+Gotowy plik APK (wersja `debug`) jest dołączony do najnowszego wydania na GitHubie:
+
+👉 **[Pobierz `clock6-debug.apk` z zakładki Releases](https://github.com/ostrowto/atomic-clock6-weather/releases/latest)**
+
+### Instalacja na telefonie (bez komputera)
+1. Otwórz [stronę Releases](https://github.com/ostrowto/atomic-clock6-weather/releases/latest) w przeglądarce na telefonie i pobierz **`clock6-debug.apk`**.
+2. Stuknij pobrany plik i zezwól na **„Instalowanie nieznanych aplikacji”** dla przeglądarki lub menedżera plików.
+3. Potwierdź instalację. Jeśli **Google Play Protect** wyświetli ostrzeżenie (standard dla plików APK spoza Sklepu Play), wybierz **Więcej szczegółów → Zainstaluj mimo to**.
+4. Otwórz **Clock6** — opcjonalnie zezwól na lokalizację dla automatycznej pogody lub stuknij nazwę miasta, aby wyszukać je ręcznie.
+
+### Instalacja przez ADB (opcjonalnie)
+```bash
+adb install -r clock6-debug.apk
+```
+
+---
+
 ## 🚀 Budowanie i uruchomienie
 
 ### Opcja 1 — Android Studio
@@ -144,10 +163,10 @@ cd atomic-clock6-weather
 
 ---
 
-## Powiązany projekt
+## Powiązane projekty
 
-Szukasz **minimalnej wersji bez API pogodowego** do pracy offline jako zegar nocny lub ścienny?  
-👉 Sprawdź [**atomic-clock5**](https://github.com/ostrowto/atomic-clock5).
+- [**atomic-clock5**](https://github.com/ostrowto/atomic-clock5) — minimalna wersja bez API pogodowego do pracy offline jako zegar nocny lub ścienny.
+- [**stock-clock-one**](https://github.com/ostrowto/stock-clock-one) — podwójny zegar giełdowy i monitor notowań (Top 20 NASDAQ + GPW Warszawa).
 
 ---
 

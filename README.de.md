@@ -122,6 +122,25 @@ atomic-clock6-weather/
 
 ---
 
+## 📥 APK herunterladen & installieren (ab Android 8.0+)
+
+Ein installationsfertiges Debug-APK ist im neuesten GitHub-Release hinterlegt:
+
+👉 **[`clock6-debug.apk` unter Releases herunterladen](https://github.com/ostrowto/atomic-clock6-weather/releases/latest)**
+
+### Installation auf dem Smartphone (ohne PC)
+1. Öffne die [Releases-Seite](https://github.com/ostrowto/atomic-clock6-weather/releases/latest) im Browser deines Smartphones und lade **`clock6-debug.apk`** herunter.
+2. Tippe auf die heruntergeladene Datei und erlaube bei Nachfrage **„Unbekannte Apps installieren“** für deinen Browser oder Dateimanager.
+3. Bestätige die Installation. Falls **Google Play Protect** eine Warnung anzeigt (üblich bei APKs außerhalb des Play Store), tippe auf **Weitere Details → Trotzdem installieren**.
+4. Öffne **Clock6** — erteile optional den Standortzugriff für automatisches Lokalwetter oder tippe auf den Stadtnamen zur manuellen Suche.
+
+### Installation über ADB (optional)
+```bash
+adb install -r clock6-debug.apk
+```
+
+---
+
 ## 🚀 Erstellen & Ausführen
 
 ### Option 1 — Android Studio
@@ -144,10 +163,10 @@ cd atomic-clock6-weather
 
 ---
 
-## Verwandtes Projekt
+## Verwandte Projekte
 
-Bevorzugst du die **minimale Edition ohne Wetter-API** für Offline-Nachttisch- oder Wanddisplays?  
-👉 Sieh dir [**atomic-clock5**](https://github.com/ostrowto/atomic-clock5) an.
+- [**atomic-clock5**](https://github.com/ostrowto/atomic-clock5) — minimale Edition ohne Wetter-API für Offline-Nachttisch- oder Wanddisplays.
+- [**stock-clock-one**](https://github.com/ostrowto/stock-clock-one) — Dual-Zeitzonen-Börsenuhr & Live-Aktienmonitor (Top 20 NASDAQ + Warschau GPW).
 
 ---
 

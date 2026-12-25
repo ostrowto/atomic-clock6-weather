@@ -122,6 +122,25 @@ atomic-clock6-weather/
 
 ---
 
+## 📥 Download APK & Install (Android 8.0+)
+
+A ready-to-install debug APK is attached to the latest GitHub Release:
+
+👉 **[Download `clock6-debug.apk` from Releases](https://github.com/ostrowto/atomic-clock6-weather/releases/latest)**
+
+### Install on a Phone (No Computer Required)
+1. Open the [Releases page](https://github.com/ostrowto/atomic-clock6-weather/releases/latest) in your phone browser and download **`clock6-debug.apk`**.
+2. Tap the downloaded file and allow **"Install unknown apps"** for your browser or file manager when prompted by Android.
+3. Confirm installation. If **Google Play Protect** shows a warning (standard for APKs distributed outside Google Play), tap **More details → Install anyway**.
+4. Open **Clock6** — grant optional location access for automatic local weather, or tap the city name to pick any city manually.
+
+### Install via ADB (Optional)
+```bash
+adb install -r clock6-debug.apk
+```
+
+---
+
 ## 🚀 Build & Run
 
 ### Option 1 — Android Studio
@@ -144,10 +163,10 @@ cd atomic-clock6-weather
 
 ---
 
-## Related Project
+## Related Projects
 
-Prefer the **minimal, zero-weather-API edition** for offline-first bedside or wall-mounted displays?  
-👉 Check out [**atomic-clock5**](https://github.com/ostrowto/atomic-clock5).
+- [**atomic-clock5**](https://github.com/ostrowto/atomic-clock5) — minimal, zero-weather-API edition for offline-first bedside or wall-mounted displays.
+- [**stock-clock-one**](https://github.com/ostrowto/stock-clock-one) — dual-timezone market clock & live stock monitor (Top 20 NASDAQ + Warsaw GPW).
 
 ---
 
