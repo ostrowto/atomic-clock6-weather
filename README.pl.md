@@ -63,6 +63,21 @@
 ### 4. Tryb Block — Stealth Red (maksymalna czytelność, bez pogody)
 ![Stealth Red tryb Block](docs/04-block-mode-red.png)
 
+### 5. Tryb angielski (`EN / US`) — święto, imieniny i pogoda na żywo
+![Angielski US święto i imieniny z pogodą na żywo](docs/05-landscape-weather-en-holiday.png)
+
+### 6. Tryb angielski (`EN / US`) — pełna data i pogoda na żywo
+![Angielski US pełna data z pogodą na żywo](docs/05b-landscape-weather-en-date.png)
+
+### 7. Tryb niemiecki (`DE / BY`) — Bawaria: święto, imieniny i pogoda na żywo
+![Niemiecki Bawaria święto i imieniny z pogodą na żywo](docs/06-landscape-weather-de-holiday.png)
+
+### 8. Tryb niemiecki (`DE / BY`) — pełna data i pogoda na żywo
+![Niemiecki Bawaria pełna data z pogodą na żywo](docs/06b-landscape-weather-de-date.png)
+
+### 9. Okno wyboru Material 3 (język i wszystkie 16 landów)
+![Okno wyboru języka i 16 landów](docs/07-region-dialog-de.png)
+
 ---
 
 ## 🏗️ Architektura i technologie

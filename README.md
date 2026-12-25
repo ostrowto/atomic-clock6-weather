@@ -63,6 +63,21 @@
 ### 4. Block Mode — Stealth Red (Distraction-Free, Weather Hidden)
 ![Stealth Red Block Mode](docs/04-block-mode-red.png)
 
+### 5. English Mode (`EN / US`) — Holiday & Name Days + Live Weather
+![English US Holiday and Name Days with Live Weather](docs/05-landscape-weather-en-holiday.png)
+
+### 6. English Mode (`EN / US`) — Full Localized Date + Live Weather
+![English US Full Date with Live Weather](docs/05b-landscape-weather-en-date.png)
+
+### 7. German Mode (`DE / BY`) — Bavaria Holiday & Name Days + Live Weather
+![German Bavaria Holiday and Name Days with Live Weather](docs/06-landscape-weather-de-holiday.png)
+
+### 8. German Mode (`DE / BY`) — Full Localized Date + Live Weather
+![German Bavaria Full Date with Live Weather](docs/06b-landscape-weather-de-date.png)
+
+### 9. Material 3 Language & Region Picker (All 16 German States)
+![Language and 16 German States Dialog](docs/07-region-dialog-de.png)
+
 ---
 
 ## 🏗️ Architecture & Tech Stack

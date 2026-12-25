@@ -63,6 +63,21 @@
 ### 4. Block-Modus — Stealth Red (Ablenkungsfrei, Wetter ausgeblendet)
 ![Stealth Red Block-Modus](docs/04-block-mode-red.png)
 
+### 5. Englischer Modus (`EN / US`) — Feiertag, Namenstage & Live-Wetter
+![Englisch US Feiertag und Namenstage mit Live-Wetter](docs/05-landscape-weather-en-holiday.png)
+
+### 6. Englischer Modus (`EN / US`) — Vollständiges Datum & Live-Wetter
+![Englisch US Vollständiges Datum mit Live-Wetter](docs/05b-landscape-weather-en-date.png)
+
+### 7. Deutscher Modus (`DE / BY`) — Bayern Feiertag, Namenstage & Live-Wetter
+![Deutsch Bayern Feiertag und Namenstage mit Live-Wetter](docs/06-landscape-weather-de-holiday.png)
+
+### 8. Deutscher Modus (`DE / BY`) — Vollständiges Datum & Live-Wetter
+![Deutsch Bayern Vollständiges Datum mit Live-Wetter](docs/06b-landscape-weather-de-date.png)
+
+### 9. Material-3-Auswahldialog (Sprache & alle 16 Bundesländer)
+![Auswahldialog für Sprache und 16 Bundesländer](docs/07-region-dialog-de.png)
+
 ---
 
 ## 🏗️ Architektur & Technologie-Stack
