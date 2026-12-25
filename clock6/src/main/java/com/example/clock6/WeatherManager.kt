@@ -73,7 +73,10 @@ data class DetectedLocationResult(
     val latitude: Double,
     val longitude: Double,
     val sourceLabel: String,
-    val isIpFallback: Boolean = false
+    val isIpFallback: Boolean = false,
+    val countryCode: String? = null,
+    val regionName: String? = null,
+    val regionCode: String? = null
 )
 
 data class LocationChangeProposal(
@@ -89,6 +92,7 @@ data class CitySearchResult(
     val name: String,
     val admin1: String?,
     val country: String?,
+    val countryCode: String? = null,
     val latitude: Double,
     val longitude: Double
 ) {
@@ -195,13 +199,16 @@ object WeatherManager {
         if (hasLocationPermission(context)) {
             val androidLoc = getAndroidDeviceLocation(context)
             if (androidLoc != null) {
-                val city = reverseGeocodeCity(context, androidLoc.latitude, androidLoc.longitude)
+                val geo = reverseGeocodeLocation(context, androidLoc.latitude, androidLoc.longitude)
+                val city = geo.first
                     ?: String.format(Locale.US, "%.2f, %.2f", androidLoc.latitude, androidLoc.longitude)
                 return DetectedLocationResult(
                     cityName = city,
                     latitude = androidLoc.latitude,
                     longitude = androidLoc.longitude,
-                    sourceLabel = "GPS/Sieć"
+                    sourceLabel = "GPS/Sieć",
+                    countryCode = geo.second,
+                    regionName = geo.third
                 )
             }
         }
@@ -304,20 +311,22 @@ object WeatherManager {
     }
 
     @Suppress("DEPRECATION")
-    private suspend fun reverseGeocodeCity(context: Context, lat: Double, lon: Double): String? =
+    private suspend fun reverseGeocodeLocation(context: Context, lat: Double, lon: Double): Triple<String?, String?, String?> =
         withContext(Dispatchers.IO) {
-            // 1. Android Geocoder (język polski)
+            // 1. Android Geocoder
             try {
                 if (Geocoder.isPresent()) {
                     val geocoder = Geocoder(context, Locale.forLanguageTag("pl-PL"))
                     val addresses = geocoder.getFromLocation(lat, lon, 1)
                     val addr = addresses?.firstOrNull()
                     val city = addr?.locality ?: addr?.subAdminArea ?: addr?.adminArea
-                    if (!city.isNullOrBlank()) return@withContext city
+                    if (!city.isNullOrBlank()) {
+                        return@withContext Triple(city, addr?.countryCode, addr?.adminArea)
+                    }
                 }
             } catch (_: Exception) {}
 
-            // 2. Fallback online: BigDataCloud (darmowy, bez klucza, szybki)
+            // 2. Fallback online: BigDataCloud
             try {
                 val urlStr = String.format(
                     Locale.US,
@@ -333,11 +342,17 @@ object WeatherManager {
                             json.optString("principalSubdivision")
                         }
                     }
-                    if (city.isNotBlank()) return@withContext city
+                    if (city.isNotBlank()) {
+                        return@withContext Triple(
+                            city,
+                            json.optString("countryCode").takeIf { it.isNotBlank() },
+                            json.optString("principalSubdivision").takeIf { it.isNotBlank() }
+                        )
+                    }
                 }
             } catch (_: Exception) {}
 
-            null
+            Triple(null, null, null)
         }
 
     private suspend fun detectLocationViaIp(): DetectedLocationResult? = withContext(Dispatchers.IO) {
@@ -354,7 +369,10 @@ object WeatherManager {
                 latitude = lat,
                 longitude = lon,
                 sourceLabel = "IP",
-                isIpFallback = true
+                isIpFallback = true,
+                countryCode = json.optString("country_code").takeIf { it.isNotBlank() },
+                regionName = json.optString("region").takeIf { it.isNotBlank() },
+                regionCode = json.optString("region_code").takeIf { it.isNotBlank() }
             )
         } catch (_: Exception) {
             null
@@ -379,6 +397,7 @@ object WeatherManager {
                             name = obj.optString("name", ""),
                             admin1 = obj.optString("admin1").takeIf { it.isNotBlank() },
                             country = obj.optString("country").takeIf { it.isNotBlank() },
+                            countryCode = obj.optString("country_code").takeIf { it.isNotBlank() },
                             latitude = obj.optDouble("latitude", 0.0),
                             longitude = obj.optDouble("longitude", 0.0)
                         )

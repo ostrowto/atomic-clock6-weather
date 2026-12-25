@@ -6,7 +6,7 @@
   <strong>🇵🇱 Polski</strong>
 </p>
 
-**Wysokokontrastowy, synchronizowany z NTP zegar biurkowy i nocny na Androida napisany w Kotlin, Jetpack Compose i Material 3 — wzbogacony o pogodę na żywo, prognozę godzinową, inteligentne wykrywanie lokalizacji co 24 godziny, wyszukiwarkę miast, 6 motywów AMOLED, syntezowane kuranty oraz tryb Eco zależny od baterii.**
+**Wysokokontrastowy, synchronizowany z NTP zegar biurkowy i nocny na Androida napisany w Kotlin, Jetpack Compose i Material 3 — wzbogacony o pogodę na żywo, prognozę godzinową, inteligentne wykrywanie lokalizacji co 24 godziny, wyszukiwarkę miast, wielojęzyczny kalendarz (`EN | DE | PL`) ze wszystkimi 16 niemieckimi landami, okno ręcznego wyboru regionu, 6 motywów AMOLED, syntezowane kuranty oraz tryb Eco zależny od baterii.**
 
 ![Atomic Clock 6 Pogoda — Cyberpunk Cyan Poziomo](docs/01-landscape-weather-cyan.png)
 
@@ -15,20 +15,28 @@
 ## ✨ Główne funkcje
 
 - **Atomowa synchronizacja czasu NTP (`NtpTimeProvider`)** — odpytuje `time.google.com`, `time.cloudflare.com` oraz `pool.ntp.org`, a w razie potrzeby korzysta z zapasowego nagłówka `Date` przez HTTPS, dzięki czemu czas pozostaje dokładny niezależnie od rozjazdu zegara systemowego.
+- **Jedna aplikacja z wielojęzycznym kalendarzem (`EN | DE | PL`):**
+  - Zlokalizowane nazwy dni tygodnia, miesięcy, format daty, 366/366 codziennych imienin (z 29 lutego) oraz święta stałe i ruchome liczone algorytmem Wielkanocy Meeusa/Jonesa/Butchera w `MultiCalendarHelper.kt`.
+  - **Niemiecki (`DE`) — wszystkie 16 krajów związkowych (Bundesländer):** święta ogólnokrajowe oraz regionalne (`Heilige Drei Könige`, `Internationaler Frauentag`, `Ostersonntag` i `Pfingstsonntag`, `Fronleichnam`, `Mariä Himmelfahrt`, `Weltkindertag`, `Reformationstag`, `Allerheiligen`, `Buß- und Bettag`) dla `BW`, `BY`, `BE`, `BB`, `HB`, `HH`, `HE`, `MV`, `NI`, `NW`, `RP`, `SL`, `SN`, `ST`, `SH`, `TH` oraz `ALL` (tylko ogólnoniemieckie).
+  - **Angielski (`EN`):** wybór zestawu świąt `INTL`, `US` lub `UK` oraz codzienne imieniny.
+  - **Polski (`PL`):** pełna baza polskich świąt i tradycyjnych imienin.
+- **Kalendarz zsynchronizowany z lokalizacją + okno ręcznej zmiany (`CalendarSettingsDialog`):**
+  - W trybie **`AUTO`** kalendarz automatycznie dopasowuje kraj i niemiecki land na podstawie wykrywania lokalizacji co 24 h (GPS/Geocoder/BigDataCloud/`ipwho.is`) **oraz** po ręcznym wyborze miasta w wyszukiwarce.
+  - Dotknięcie dyskretnej plakietki w lewym dolnym rogu (`◎ AUTO` / `⚙ ręczny` + kod języka i regionu; zablokowane przy blokadzie ekranu) otwiera okno Material 3 do przełączania **`AUTO` ↔ ręcznie**, **`EN | DE | PL`** oraz landu / `INTL` / `US` / `UK` (zapisywane w `SharedPreferences`).
 - **Pogoda na żywo i prognoza godzinowa (`WeatherManager` + Open-Meteo REST API, bez klucza API):**
   - Wyświetla temperaturę bieżącą, odczuwalną, dzienne minimum i maksimum, wilgotność, prędkość wiatru, ikonę oraz opis zjawiska WMO, a także przewijane kafelki prognozy godzinowej z prawdopodobieństwem opadów.
   - Automatycznie odświeża pogodę co **30 minut** (`WEATHER_REFRESH_INTERVAL_MS`).
   - Dopasowuje układ między dedykowanymi sekcjami **`PortraitWeatherSection`** oraz **`LandscapeWeatherSection`**.
 - **Inteligentne wykrywanie lokalizacji co 24 h i fallback po IP:**
-  - Sprawdza lokalizację urządzenia raz na **24 godziny** (`LOCATION_CHECK_INTERVAL_MS`) przez Android `LocationManager` + `Geocoder` / **BigDataCloud** (geokodowanie odwrotne), z fallbackiem po adresie IP (**`ipwho.is`**), gdy brak uprawnień GPS lub lokalizacji.
+  - Sprawdza lokalizację urządzenia raz na **24 godziny** (`LOCATION_CHECK_INTERVAL_MS`) przez Android `LocationManager` + `Geocoder` / **BigDataCloud** (zwracając miasto, kod kraju i region/land), z fallbackiem po adresie IP (**`ipwho.is`**), gdy brak uprawnień GPS lub lokalizacji.
   - Wyświetla dyskretny baner potwierdzenia **`LocationChangeProposal`** wyłącznie po przemieszczeniu `>= 10 km` lub zmianie miasta przy odległości `>= 4 km` (automatyczne potwierdzenie po 15 s).
 - **Interaktywna ręczna wyszukiwarka miast** — kliknięcie nazwy miasta (zablokowane przy włączonej blokadzie ekranu) pozwala wyszukać i ustawić dowolne miasto na świecie przez **Open-Meteo Geocoding API**.
 - **Dwa tryby wyświetlania:**
-  - **`STANDARD`** — pełny widok z godzinami, minutami, sekundami, wskaźnikiem części sekundy, datą, polskimi świętami i imieninami (algorytm Wielkanocy Meeusa/Jonesa/Butchera), rotującym paskiem statusu w poziomie oraz panelem pogodowym.
+  - **`STANDARD`** — pełny widok z godzinami, minutami, sekundami, wskaźnikiem części sekundy, zlokalizowaną datą, świętami i imieninami, rotującym paskiem statusu w poziomie oraz panelem pogodowym.
   - **`BLOCK`** — bardzo duży układ 50/50 dla godzin i minut, który **ukrywa panel pogody**, zapewniając maksymalną czytelność z daleka.
 - **6 motywów kolorystycznych AMOLED:** `NEON GREEN`, `CYBERPUNK CYAN`, `AMBER GOLD`, `STEALTH RED`, `INVERTED GREEN` oraz `DARK GREY OUTLINE`.
 - **4 niewidoczne kwadranty dotykowe (ergonomia pełnoekranowa):**
-  - **Lewy górny:** Blokada / odblokowanie ekranu (chroni przed przypadkowym dotknięciem na stoliku nocnym i blokuje wyszukiwarkę miast).
+  - **Lewy górny:** Blokada / odblokowanie ekranu (chroni przed przypadkowym dotknięciem na stoliku nocnym i blokuje wyszukiwarkę miast oraz plakietkę regionu).
   - **Prawy górny:** Przełączenie na kolejny motyw kolorystyczny (zapisywany w `SharedPreferences`).
   - **Lewy dolny:** Przełączenie trybu `STANDARD` ↔ `BLOCK`.
   - **Prawy dolny:** Wyświetlenie suwaka jasności (chowa się po 5 s) lub przytrzymanie w celu płynnego ściemniania / rozjaśniania (`1%`–`100%`).
@@ -69,7 +77,7 @@
   - Fallback po IP: `ipwho.is`
 - **Współbieżność:** Kotlin Coroutines (`Dispatchers.IO` dla NTP, pogody, geokodowania i syntezy dźwięku)
 - **System budowania:** Gradle Kotlin DSL + Version Catalog (`gradle/libs.versions.toml`), AGP `9.5.3`
-- **Wersje SDK:** `minSdk 26` (Android 8.0+) • `targetSdk 36` • `compileSdk 37` • `versionName "6.0"`
+- **Wersje SDK:** `minSdk 26` (Android 8.0+) • `targetSdk 36` • `compileSdk 37` • `versionName "6.1"`
 
 ```mermaid
 flowchart LR
@@ -78,10 +86,12 @@ flowchart LR
     WTH["WeatherManager<br/>Odświeżanie 30 min / Lokalizacja 24 h"] --> UI
     API1["Open-Meteo API<br/>Prognoza + Geokodowanie"] <--> WTH
     API2["LocationManager + Geocoder<br/>BigDataCloud / ipwho.is"] <--> WTH
-    CAL["PolishCalendarHelper<br/>Święta stałe i ruchome<br/>+ codzienne imieniny"] --> UI
+    WTH --> CAL["MultiCalendarHelper<br/>EN / DE (16 landów) / PL<br/>+ 366 imienin"]
+    CAL --> UI
+    DLG["CalendarSettingsDialog<br/>Auto (GPS/IP/Miasto) / Ręczny"] <--> CAL
     SND["ChimePlayer<br/>Syntezator PCM AudioTrack"] --> UI
     BAT["BatteryManager i logika Eco<br/>28% dzień / 12% noc / ochrona <=10%"] --> UI
-    PREF["SharedPreferences<br/>Motyw / Tryb / Miasto / Jasność"] <--> UI
+    PREF["SharedPreferences<br/>Motyw / Tryb / Miasto / Region"] <--> UI
 ```
 
 ---
@@ -91,9 +101,9 @@ flowchart LR
 | Uprawnienie | Zastosowanie |
 | :--- | :--- |
 | `INTERNET` i `ACCESS_NETWORK_STATE` | Synchronizacja NTP, pobieranie pogody i wyszukiwanie miast (Open-Meteo) oraz geokodowanie odwrotne |
-| `ACCESS_COARSE_LOCATION` i `ACCESS_FINE_LOCATION` | Opcjonalne automatyczne wykrywanie miasta (raz na 24 h; ręczna wyszukiwarka i fallback po IP działają bez nich) |
+| `ACCESS_COARSE_LOCATION` i `ACCESS_FINE_LOCATION` | Opcjonalne automatyczne wykrywanie miasta i regionu (raz na 24 h; ręczna wyszukiwarka i fallback po IP działają bez nich) |
 
-Aplikacja nie wymaga kluczy API, analityki, kont użytkowników ani własnego backendu. Wszystkie ustawienia oraz ostatnio potwierdzone miasto są zapisywane wyłącznie lokalnie w `SharedPreferences`.
+Aplikacja nie wymaga kluczy API, analityki, kont użytkowników ani własnego backendu. Wszystkie ustawienia oraz ostatnio potwierdzone miasto/region są zapisywane wyłącznie lokalnie w `SharedPreferences`.
 
 ---
 
@@ -107,8 +117,10 @@ atomic-clock6-weather/
 │       ├── AndroidManifest.xml
 │       ├── java/com/example/clock6/
 │       │   ├── MainActivity.kt            # UI, tryby, motywy, kwadranty, panele pogody, NTP, kurant, ochrona baterii
-│       │   ├── WeatherManager.kt          # Klient Open-Meteo, prognoza godzinowa, lokalizacja 24 h, wyszukiwarka miast
-│       │   └── PolishCalendarHelper.kt    # Algorytm Wielkanocy, święta stałe/ruchome, imieniny
+│       │   ├── WeatherManager.kt          # Klient Open-Meteo, prognoza godzinowa, lokalizacja/region 24 h, wyszukiwarka
+│       │   ├── MultiCalendarHelper.kt     # Święta EN/DE/PL, 16 landów, 366 imienin i algorytm Wielkanocy
+│       │   ├── CalendarSettingsDialog.kt  # Plakietka w lewym dolnym rogu i okno wyboru Material 3
+│       │   └── PolishCalendarHelper.kt    # Dotychczasowy moduł polski (referencja)
 │       └── res/                           # Adaptacyjne ikony, motyw i teksty
 ├── docs/                                  # Zrzuty ekranu z prawdziwego telefonu (2412×1084)
 ├── gradle/                                # Gradle Wrapper i libs.versions.toml
@@ -146,7 +158,7 @@ Gotowy plik APK (wersja `debug`) jest dołączony do najnowszego wydania na GitH
 1. Otwórz [stronę Releases](https://github.com/ostrowto/atomic-clock6-weather/releases/latest) w przeglądarce na telefonie i pobierz **`clock6-debug.apk`**.
 2. Stuknij pobrany plik i zezwól na **„Instalowanie nieznanych aplikacji”** dla przeglądarki lub menedżera plików.
 3. Potwierdź instalację. Jeśli **Google Play Protect** wyświetli ostrzeżenie (standard dla plików APK spoza Sklepu Play), wybierz **Więcej szczegółów → Zainstaluj mimo to**.
-4. Otwórz **Clock6** — opcjonalnie zezwól na lokalizację dla automatycznej pogody lub stuknij nazwę miasta, aby wyszukać je ręcznie.
+4. Otwórz **Clock6** — opcjonalnie zezwól na lokalizację dla automatycznej pogody i regionu kalendarza, stuknij nazwę miasta, aby wyszukać je ręcznie, lub kliknij plakietkę regionu w lewym dolnym rogu, aby zmienić język (`EN | DE | PL`) i land.
 
 ### Instalacja przez ADB (opcjonalnie)
 ```bash
@@ -177,9 +189,19 @@ cd atomic-clock6-weather
 
 ---
 
+## 📚 Źródła danych kalendarza
+
+Listy codziennych imienin angielskich i niemieckich łączą otwarte zbiory na licencji MIT z wbudowanym polskim kalendarzem i algorytmem Wielkanocy:
+
+- [xnekv03/nameday-api](https://github.com/xnekv03/nameday-api) (MIT)
+- [WadohS/hacs-ephemeride](https://github.com/WadohS/hacs-ephemeride) (MIT)
+
+---
+
 ## Powiązane projekty
 
-- [**atomic-clock5**](https://github.com/ostrowto/atomic-clock5) — minimalna wersja bez API pogodowego do pracy offline jako zegar nocny lub ścienny.
+- [**atomic-clock5**](https://github.com/ostrowto/atomic-clock5) — minimalna wersja bez API pogodowego z tym samym kalendarzem wielojęzycznym i 16 landami.
+- [**lg-tv-clock5**](https://github.com/ostrowto/lg-tv-clock5) — wersja na telewizory LG webOS OLED z trybem Eco Stealth i kalendarzem 16 landów.
 - [**stock-clock-one**](https://github.com/ostrowto/stock-clock-one) — podwójny zegar giełdowy i monitor notowań (Top 20 NASDAQ + GPW Warszawa).
 
 ---

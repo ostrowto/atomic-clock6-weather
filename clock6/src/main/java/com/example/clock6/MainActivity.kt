@@ -521,6 +521,16 @@ fun Clock6App(previewWeather: WeatherState? = null) {
     var locationProposal by remember { mutableStateOf<LocationChangeProposal?>(null) }
     var proposalSecondsLeft by remember { mutableIntStateOf(15) }
     var showManualCityDialog by remember { mutableStateOf(false) }
+    var calendarConfig by remember { mutableStateOf(MultiCalendarHelper.loadConfig(prefs)) }
+    var showCalendarDialog by remember { mutableStateOf(false) }
+
+    val syncAutoCalendarFromLocation: (String?, String?, String?) -> Unit = { cc, regionName, regionCode ->
+        if (calendarConfig.isAuto) {
+            val mapped = MultiCalendarHelper.configFromLocation(cc, regionName, regionCode)
+            calendarConfig = mapped
+            MultiCalendarHelper.saveConfig(prefs, mapped)
+        }
+    }
     var permissionRequestedDone by remember { mutableStateOf(isInspection) }
 
     val refreshWeatherFor: (String, Double, Double, Boolean) -> Unit = { city, lat, lon, manual ->
@@ -563,6 +573,7 @@ fun Clock6App(previewWeather: WeatherState? = null) {
                         isManual = false,
                         checkTimeMs = nowMs
                     )
+                    syncAutoCalendarFromLocation(detected.countryCode, detected.regionName, detected.regionCode)
                     refreshWeatherFor(detected.cityName, detected.latitude, detected.longitude, false)
                 } else {
                     weatherState = weatherState.copy(
@@ -591,6 +602,7 @@ fun Clock6App(previewWeather: WeatherState? = null) {
                             val cityChanged = !detected.cityName.equals(saved.cityName, ignoreCase = true)
                             if (distKm >= 10.0 || (cityChanged && distKm >= 4.0)) {
                                 // Pokazujemy nową lokalizację w pogodzie od razu i dyskretnie pytamy czy dobrze wybrała
+                                syncAutoCalendarFromLocation(detected.countryCode, detected.regionName, detected.regionCode)
                                 refreshWeatherFor(
                                     detected.cityName,
                                     detected.latitude,
@@ -830,28 +842,36 @@ fun Clock6App(previewWeather: WeatherState? = null) {
     val currentMonth = localZdt.monthValue
     val currentDay = localZdt.dayOfMonth
 
-    val dayOfWeekName = remember(localZdt.dayOfWeek) {
-        localZdt.format(DateTimeFormatter.ofPattern("EEEE", Locale.forLanguageTag("pl-PL")))
-            .replaceFirstChar { it.uppercase(Locale.forLanguageTag("pl-PL")) }
+    val activeLocale = remember(calendarConfig.lang, calendarConfig.enRegion) {
+        calendarConfig.locale()
     }
-    val monthName = remember(currentMonth) {
-        localZdt.format(DateTimeFormatter.ofPattern("MMMM", Locale.forLanguageTag("pl-PL")))
+    val dayOfWeekName = remember(localZdt.dayOfWeek, activeLocale) {
+        localZdt.format(DateTimeFormatter.ofPattern("EEEE", activeLocale))
+            .replaceFirstChar { it.uppercase(activeLocale) }
+    }
+    val monthName = remember(currentMonth, activeLocale) {
+        localZdt.format(DateTimeFormatter.ofPattern("MMMM", activeLocale))
     }
 
-    val dateFormatter = remember {
-        DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.forLanguageTag("pl-PL"))
+    val dateFormatter = remember(activeLocale, calendarConfig.lang) {
+        val pattern = when (calendarConfig.lang) {
+            CalendarLang.DE -> "EEEE, d. MMMM yyyy"
+            CalendarLang.EN -> "EEEE, MMMM d, yyyy"
+            CalendarLang.PL -> "EEEE, d MMMM yyyy"
+        }
+        DateTimeFormatter.ofPattern(pattern, activeLocale)
     }
-    val dateString = localZdt.format(dateFormatter).replaceFirstChar { it.uppercase(Locale.forLanguageTag("pl-PL")) }
+    val dateString = localZdt.format(dateFormatter).replaceFirstChar { it.uppercase(activeLocale) }
     val zoneOffset = localZdt.format(DateTimeFormatter.ofPattern("zzz (O)"))
 
-    val holidayText = remember(currentYear, currentMonth, currentDay) {
-        PolishCalendarHelper.getHoliday(currentYear, currentMonth, currentDay)
+    val holidayText = remember(currentYear, currentMonth, currentDay, calendarConfig) {
+        MultiCalendarHelper.getHoliday(currentYear, currentMonth, currentDay, calendarConfig)
     }
-    val nameDaysText = remember(currentMonth, currentDay) {
-        PolishCalendarHelper.getNameDays(currentMonth, currentDay)
+    val nameDaysText = remember(currentMonth, currentDay, calendarConfig) {
+        MultiCalendarHelper.getNameDays(currentMonth, currentDay, calendarConfig)
     }
-    val fullCalendarInfoText = remember(currentYear, currentMonth, currentDay) {
-        PolishCalendarHelper.getInfoText(currentYear, currentMonth, currentDay)
+    val fullCalendarInfoText = remember(currentYear, currentMonth, currentDay, calendarConfig) {
+        MultiCalendarHelper.getInfoText(currentYear, currentMonth, currentDay, calendarConfig)
     }
 
     val isLandscapeNameDaysCycle = (currentSecondInt in 25..29) || (currentSecondInt in 55..59)
@@ -1266,10 +1286,10 @@ fun Clock6App(previewWeather: WeatherState? = null) {
                         Spacer(modifier = Modifier.height(3.dp))
                     }
 
-                    // 6. Pasek z imieninami
+                    // 6. Pasek z imieninami / Namenstage / Name day
                     if (nameDaysText.isNotEmpty()) {
                         Text(
-                            text = "Imieniny: $nameDaysText",
+                            text = "${MultiCalendarHelper.nameDayLabel(calendarConfig.lang)}: $nameDaysText",
                             color = activeTheme.mutedText,
                             fontSize = 15.sp,
                             fontFamily = FontFamily.SansSerif,
@@ -1657,6 +1677,7 @@ fun Clock6App(previewWeather: WeatherState? = null) {
                         lon = selected.longitude,
                         isManual = true
                     )
+                    syncAutoCalendarFromLocation(selected.countryCode, selected.admin1, null)
                     locationProposal = null
                     showManualCityDialog = false
                     refreshWeatherFor(selected.name, selected.latitude, selected.longitude, true)
@@ -1666,6 +1687,37 @@ fun Clock6App(previewWeather: WeatherState? = null) {
                     showManualCityDialog = false
                     runAutoLocationAndWeather(true)
                 }
+            )
+        }
+
+        // Subtle bottom-left language & region / Bundesland selector badge
+        CalendarRegionBadge(
+            config = calendarConfig,
+            accentColor = activeTheme.primaryText,
+            mutedColor = activeTheme.mutedText,
+            enabled = !isScreenLocked,
+            onClick = { showCalendarDialog = true },
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 6.dp, bottom = 4.dp)
+        )
+
+        if (showCalendarDialog) {
+            CalendarSettingsDialog(
+                config = calendarConfig,
+                primaryColor = activeTheme.primaryText,
+                mutedColor = activeTheme.mutedText,
+                onConfigChange = { updated ->
+                    calendarConfig = updated
+                    MultiCalendarHelper.saveConfig(prefs, updated)
+                },
+                onAutoDetectNow = {
+                    val off = MultiCalendarHelper.detectOfflineConfig()
+                    calendarConfig = off
+                    MultiCalendarHelper.saveConfig(prefs, off)
+                    runAutoLocationAndWeather(true)
+                },
+                onDismiss = { showCalendarDialog = false }
             )
         }
     }
